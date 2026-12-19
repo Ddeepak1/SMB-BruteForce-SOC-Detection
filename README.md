@@ -64,6 +64,9 @@ $e | Group-Object Ip | Where-Object { ($_.Group.Id -eq 4625).Count -ge 3 -and ($
 Select-Object @{N='SourceIP';E={$_.Name}}, @{N='Failed_4625';E={($_.Group.Id -eq 4625).Count}}, @{N='Success_4624';E={($_.Group.Id -eq 4624).Count}}, @{N='Accounts';E={($_.Group.User | Select-Object -Unique) -join ', '}}
 
 
+
+Splunk SPL Equivalent (SIEM Correlation)
+
 index=wineventlog EventCode IN (4625, 4624) Logon_Type=3
 | eval src_ip=coalesce(src_ip, IpAddress, Source_Network_Address)
 | where isnotnull(src_ip) AND src_ip!="-"
