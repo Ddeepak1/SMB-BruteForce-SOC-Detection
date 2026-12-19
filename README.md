@@ -63,3 +63,6 @@ $e = Get-WinEvent -Path ".\bruteforce_logs_16_12_26.evtx" -FilterXPath "*[System
 $e | Group-Object Ip | Where-Object { ($_.Group.Id -eq 4625).Count -ge 3 -and ($_.Group.Id -eq 4624).Count -ge 1 } |
 Select-Object @{N='SourceIP';E={$_.Name}}, @{N='Failed_4625';E={($_.Group.Id -eq 4625).Count}}, @{N='Success_4624';E={($_.Group.Id -eq 4624).Count}}, @{N='Accounts';E={($_.Group.User | Select-Object -Unique) -join ', '}}
 
+
+![PowerShell Detection Query Output](screenshots/5_powershell_detection_query.png)
+
