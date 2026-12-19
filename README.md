@@ -65,6 +65,7 @@ Select-Object @{N='SourceIP';E={$_.Name}}, @{N='Failed_4625';E={($_.Group.Id -eq
 
 
 
+
 Splunk SPL Equivalent (SIEM Correlation)
 
 index=wineventlog EventCode IN (4625, 4624) Logon_Type=3
