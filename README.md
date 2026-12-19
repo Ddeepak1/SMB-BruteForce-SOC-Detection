@@ -66,4 +66,21 @@ Select-Object @{N='SourceIP';E={$_.Name}}, @{N='Failed_4625';E={($_.Group.Id -eq
 ```
 ![PowerShell Detection Query Output](screenshots/5_powershell_detection_query.png)
 
+### 2. Splunk SPL Equivalent (SIEM Correlation)
+Reference SIEM correlation query for **Logon Type 3** failed logons (`4625`) followed by successful logons (`4624`) from the same source IP (offline `.evtx` triage was validated via PowerShell above).
+
+```spl
+index=wineventlog EventCode IN (4625, 4624) Logon_Type=3
+| eval src_ip=coalesce(src_ip, IpAddress, Source_Network_Address)
+| where isnotnull(src_ip) AND src_ip!="-"
+| stats count(eval(EventCode=4625)) AS failed_4625,
+        count(eval(EventCode=4624)) AS success_4624,
+        values(TargetUserName) AS target_accounts,
+        earliest(_time) AS first_seen,
+        latest(_time) AS last_seen
+  BY src_ip
+| where failed_4625 >= 5 AND success_4624 >= 1
+| convert ctime(first_seen) ctime(last_seen)
+```
+
 
