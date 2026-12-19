@@ -54,7 +54,8 @@ Correlates **Logon Type 3 (Network / SMB)** failed logons (`4625`) and successfu
 
 ```powershell
 $e = Get-WinEvent -Path ".\bruteforce_logs_16_12_26.evtx" -FilterXPath "*[System[(EventID=4625 or EventID=4624)]]" | ForEach-Object {
-    $x = [xml]$_.ToXml()$d = @{}
+    $x = [xml]$_.ToXml()
+    $d = @{}
     foreach ($n in $x.Event.EventData.Data) {$d[$n.Name] =$n.'#text' }
     if ($d.LogonType -eq '3' -and $d.IpAddress -and$d.IpAddress -ne '-') {
         [PSCustomObject]@{ Time = $_.TimeCreated; Id =$_.Id; Ip = $d.IpAddress; User =$d.TargetUserName }
